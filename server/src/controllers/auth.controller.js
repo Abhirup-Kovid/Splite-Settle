@@ -69,7 +69,7 @@ export const login = async (req, res)=>{
 
         const user = result.rows[0];
         if(!user){
-            return res.status(401).json({error: "Invalid email or password"})
+            return res.status(401).json({error: "User not Registered"})
         }
 
         const isMatch = await bcrypt.compare(password, user.password_hash);
