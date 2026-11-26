@@ -5,6 +5,8 @@ import {
   getUserGroups,
   getGroupById,
   addMember,
+  deleteGroup,
+
 } from "../controllers/groups.controller.js";
 
 const router = Router();
@@ -15,5 +17,6 @@ router.post("/", createGroup);
 router.get("/", getUserGroups);
 router.get("/:groupId", getGroupById);
 router.post("/:groupId/members", addMember);
+router.delete("/:groupId", deleteGroup);
 
 export default router;

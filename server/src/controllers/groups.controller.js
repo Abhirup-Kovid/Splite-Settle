@@ -23,6 +23,17 @@ export const createGroup = async (req, res) => {
   try {
     await client.query("BEGIN");
 
+    const duplicate = await client.query(
+      `SELECT id FROM groups
+       WHERE created_by = $1 AND LOWER(name) = LOWER($2)`,
+      [userId, name]
+    );
+
+    if (duplicate.rows.length > 0) {
+      await client.query("ROLLBACK");
+      return res.status(409).json({ error: "You already have a group with this name" });
+    }
+
     const groupResult = await client.query(
       `INSERT INTO groups (name, description, created_by)
        VALUES ($1, $2, $3)
@@ -61,10 +72,10 @@ export const getUserGroups = async (req, res) => {
          g.created_at,
          gm.role,
          (SELECT COUNT(*)::int FROM group_members WHERE group_id = g.id) AS member_count
-       FROM groups g
-       JOIN group_members gm ON g.id = gm.group_id
-       WHERE gm.user_id = $1
-       ORDER BY g.created_at DESC`,
+        FROM groups g
+        JOIN group_members gm ON g.id = gm.group_id
+        WHERE gm.user_id = $1
+        ORDER BY g.created_at DESC`,
       [userId]
     );
 
@@ -80,7 +91,6 @@ export const getGroupById = async (req, res) => {
   const userId = req.user.userId;
 
   try {
-    // 1. Verify the requester is actually a member of this group
     const membership = await pool.query(
       `SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2`,
       [groupId, userId]
@@ -90,7 +100,6 @@ export const getGroupById = async (req, res) => {
       return res.status(403).json({ error: "Access denied: You are not a member of this group" });
     }
 
-    // 2. Fetch group details
     const groupResult = await pool.query(
       `SELECT id, name, description, created_by, created_at
        FROM groups
@@ -98,7 +107,6 @@ export const getGroupById = async (req, res) => {
       [groupId]
     );
 
-    // 3. Fetch all members of the group
     const membersResult = await pool.query(
       `SELECT u.id, u.name, u.email, gm.role, gm.joined_at
        FROM group_members gm
@@ -113,7 +121,6 @@ export const getGroupById = async (req, res) => {
       members: membersResult.rows,
     });
   } catch (err) {
-    // PostgreSQL 22P02 = invalid_text_representation (malformed UUID)
     if (err.code === "22P02") {
       return res.status(400).json({ error: "Invalid group ID" });
     }
@@ -134,7 +141,6 @@ export const addMember = async (req, res) => {
   const { email } = parsed.data;
 
   try {
-    // 1. Verify requester is a member of this group
     const membership = await pool.query(
       `SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2`,
       [groupId, requesterId]
@@ -144,7 +150,6 @@ export const addMember = async (req, res) => {
       return res.status(403).json({ error: "Access denied: You are not a member of this group" });
     }
 
-    // 2. Find the user to add by email
     const userResult = await pool.query(
       `SELECT id, name, email FROM users WHERE email = $1`,
       [email]
@@ -156,7 +161,6 @@ export const addMember = async (req, res) => {
 
     const userToAdd = userResult.rows[0];
 
-    // 3. Insert into group_members
     await pool.query(
       `INSERT INTO group_members (group_id, user_id, role)
        VALUES ($1, $2, 'member')`,
@@ -174,6 +178,37 @@ export const addMember = async (req, res) => {
       return res.status(400).json({ error: "Invalid group ID" });
     }
     console.error("AddMember error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+export const deleteGroup = async (req, res) => {
+  const { groupId } = req.params;
+  const userId = req.user.userId;
+
+  try {
+    
+    const membership = await pool.query(
+      `SELECT role FROM group_members WHERE group_id = $1 AND user_id = $2`,
+      [groupId, userId]
+    );
+
+    if (membership.rows.length === 0) {
+      return res.status(403).json({ error: "Access denied: You are not a member of this group" });
+    }
+
+    if (membership.rows[0].role !== "admin") {
+      return res.status(403).json({ error: "Only group admins can delete a group" });
+    }
+
+    await pool.query(`DELETE FROM groups WHERE id = $1`, [groupId]);
+
+    res.json({ message: "Group deleted successfully" });
+  } catch (err) {
+    if (err.code === "22P02") {
+      return res.status(400).json({ error: "Invalid group ID" });
+    }
+    console.error("DeleteGroup error:", err);
     res.status(500).json({ error: "Internal server error" });
   }
 };
