@@ -14,8 +14,10 @@ export default function GroupDetails() {
   const [members, setMembers] = useState([]);
   const [expenses, setExpenses] = useState([]);
   const [balances, setBalances] = useState([]);
-  const [settlements, setSettlements] = useState([]);
+  const [suggestedSettlements, setSuggestedSettlements] = useState([]);
+  const [recordedSettlements, setRecordedSettlements] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [settlingIdx, setSettlingIdx] = useState(null);
 
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
@@ -23,17 +25,19 @@ export default function GroupDetails() {
 
   const fetchAll = async () => {
     try {
-      const [groupRes, expensesRes, balancesRes] = await Promise.all([
+      const [groupRes, expensesRes, balancesRes, settlementsRes] = await Promise.all([
         api.get(`/groups/${groupId}`),
         api.get(`/groups/${groupId}/expenses`),
         api.get(`/groups/${groupId}/balances`),
+        api.get(`/groups/${groupId}/settlements`),
       ]);
 
       setGroup(groupRes.data.group);
       setMembers(groupRes.data.members);
       setExpenses(expensesRes.data.expenses);
       setBalances(balancesRes.data.balances);
-      setSettlements(balancesRes.data.settlements);
+      setSuggestedSettlements(balancesRes.data.settlements);
+      setRecordedSettlements(settlementsRes.data.settlements);
     } catch (err) {
       setError(err.response?.data?.error || "Failed to load group");
     } finally {
@@ -68,6 +72,43 @@ export default function GroupDetails() {
       await fetchAll();
     } catch (err) {
       setError(err.response?.data?.error || "Failed to delete expense");
+    }
+  };
+
+  const handleMarkAsPaid = async (settlement, idx) => {
+    const note = window.prompt(
+      `Record payment of ${formatINR(settlement.amount_cents)} from ${settlement.from_name} to ${settlement.to_name}?\n\nOptional note (e.g., UPI, Cash):`,
+      "Paid via UPI"
+    );
+
+    if (note === null) return;
+
+    setSettlingIdx(idx);
+    setError("");
+    try {
+      await api.post(`/groups/${groupId}/settlements`, {
+        payer_id: settlement.from_user_id,
+        payee_id: settlement.to_user_id,
+        amount_cents: settlement.amount_cents,
+        note: note.trim() || undefined,
+      });
+      await fetchAll();
+    } catch (err) {
+      setError(err.response?.data?.error || "Failed to record settlement");
+    } finally {
+      setSettlingIdx(null);
+    }
+  };
+
+  const handleDeleteSettlement = async (settlementId) => {
+    const confirmed = window.confirm("Undo this recorded settlement? Balances will recalculate.");
+    if (!confirmed) return;
+
+    try {
+      await api.delete(`/groups/${groupId}/settlements/${settlementId}`);
+      await fetchAll();
+    } catch (err) {
+      setError(err.response?.data?.error || "Failed to delete settlement");
     }
   };
 
@@ -132,23 +173,32 @@ export default function GroupDetails() {
 
           <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
             <h2 className="text-lg font-semibold">Suggested Settlements</h2>
-            {settlements.length === 0 ? (
+            {suggestedSettlements.length === 0 ? (
               <p className="text-sm text-slate-400">Everyone is settled up!</p>
             ) : (
               <ul className="space-y-2.5">
-                {settlements.map((s, idx) => (
+                {suggestedSettlements.map((s, idx) => (
                   <li
-                    key={idx}
-                    className="bg-slate-800/60 border border-slate-800 rounded-lg px-3 py-2.5 text-sm flex items-center justify-between"
+                    key={`${s.from_user_id}-${s.to_user_id}`}
+                    className="bg-slate-800/60 border border-slate-800 rounded-lg px-3 py-2.5 text-sm flex items-center justify-between gap-2"
                   >
-                    <span>
-                      <strong className="text-red-300">{s.from_name}</strong>{" "}
-                      <span className="text-slate-400">pays</span>{" "}
-                      <strong className="text-emerald-300">{s.to_name}</strong>
-                    </span>
-                    <span className="font-semibold text-slate-100">
-                      {formatINR(s.amount_cents)}
-                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate">
+                        <strong className="text-red-300">{s.from_name}</strong>{" "}
+                        <span className="text-slate-400">pays</span>{" "}
+                        <strong className="text-emerald-300">{s.to_name}</strong>
+                      </p>
+                      <p className="font-semibold text-slate-100 mt-0.5">
+                        {formatINR(s.amount_cents)}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => handleMarkAsPaid(s, idx)}
+                      disabled={settlingIdx === idx}
+                      className="shrink-0 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-xs font-medium text-white cursor-pointer"
+                    >
+                      {settlingIdx === idx ? "Saving..." : "Mark as Paid"}
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -203,7 +253,6 @@ export default function GroupDetails() {
                       </div>
                     </div>
 
-                    {/* Split Breakdown */}
                     <div className="flex flex-wrap gap-2 pt-1">
                       {exp.splits.map((s) => (
                         <span
@@ -213,6 +262,49 @@ export default function GroupDetails() {
                           {s.user_name}: {formatINR(s.owed_cents)}
                         </span>
                       ))}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        {/* Settlement History */}
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+          <h2 className="text-lg font-semibold">
+            Settlement History ({recordedSettlements.length})
+          </h2>
+          {recordedSettlements.length === 0 ? (
+            <p className="text-sm text-slate-400">No settlements recorded yet.</p>
+          ) : (
+            <ul className="divide-y divide-slate-800">
+              {recordedSettlements.map((s) => {
+                const canDelete = s.created_by === user?.id || currentUserRole === "admin";
+                return (
+                  <li key={s.id} className="py-3 flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-sm text-slate-100">
+                        <strong className="text-emerald-300">{s.payer_name}</strong> paid{" "}
+                        <strong className="text-emerald-300">{s.payee_name}</strong>
+                      </p>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        {s.note ? `${s.note} • ` : ""}
+                        {new Date(s.created_at).toLocaleDateString()}
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-sm font-semibold text-emerald-400">
+                        {formatINR(s.amount_cents)}
+                      </p>
+                      {canDelete && (
+                        <button
+                          onClick={() => handleDeleteSettlement(s.id)}
+                          className="text-xs text-red-400 hover:text-red-300 mt-0.5 cursor-pointer"
+                        >
+                          Undo
+                        </button>
+                      )}
                     </div>
                   </li>
                 );
