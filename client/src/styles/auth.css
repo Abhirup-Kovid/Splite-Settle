@@ -1,0 +1,55 @@
+.auth-curtain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(145deg, #064e3b 0%, #065f46 48%, #022c22 100%);
+  z-index: 20;
+}
+
+/* Resting states (no animation on initial load) */
+.auth-curtain.pos-login {
+  clip-path: polygon(46% 0%, 100% 0%, 100% 100%, 72% 100%);
+}
+
+.auth-curtain.pos-register {
+  clip-path: polygon(0% 0%, 54% 0%, 28% 100%, 0% 100%);
+}
+
+/* Sweeping transitions */
+.auth-curtain.sweep-to-register {
+  animation: sweepToRegister 1.05s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+.auth-curtain.sweep-to-login {
+  animation: sweepToLogin 1.05s cubic-bezier(0.76, 0, 0.24, 1) forwards;
+}
+
+@keyframes sweepToRegister {
+  0% {
+    clip-path: polygon(46% 0%, 100% 0%, 100% 100%, 72% 100%);
+  }
+  44% {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+  }
+  56% {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+  }
+  100% {
+    clip-path: polygon(0% 0%, 54% 0%, 28% 100%, 0% 100%);
+  }
+}
+
+@keyframes sweepToLogin {
+  0% {
+    clip-path: polygon(0% 0%, 54% 0%, 28% 100%, 0% 100%);
+  }
+  44% {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+  }
+  56% {
+    clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+  }
+  100% {
+    clip-path: polygon(46% 0%, 100% 0%, 100% 100%, 72% 100%);
+  }
+}

@@ -71,15 +71,66 @@ export const getUserGroups = async (req, res) => {
          g.description,
          g.created_at,
          gm.role,
-         (SELECT COUNT(*)::int FROM group_members WHERE group_id = g.id) AS member_count
-        FROM groups g
-        JOIN group_members gm ON g.id = gm.group_id
-        WHERE gm.user_id = $1
-        ORDER BY g.created_at DESC`,
+         COALESCE(mc.member_count, 0)::int AS member_count,
+         (
+           COALESCE(ep.paid_cents, 0)
+           - COALESCE(eo.owed_cents, 0)
+           + COALESCE(sp.s_paid_cents, 0)
+           - COALESCE(sr.s_recv_cents, 0)
+         )::bigint AS net_balance_cents
+       FROM group_members gm
+       JOIN groups g ON gm.group_id = g.id
+       LEFT JOIN (
+         SELECT group_id, COUNT(*) AS member_count
+         FROM group_members
+         GROUP BY group_id
+       ) mc ON mc.group_id = g.id
+       LEFT JOIN (
+         SELECT group_id, SUM(amount_cents) AS paid_cents
+         FROM expenses
+         WHERE paid_by = $1
+         GROUP BY group_id
+       ) ep ON ep.group_id = g.id
+       LEFT JOIN (
+         SELECT e.group_id, SUM(es.owed_cents) AS owed_cents
+         FROM expense_splits es
+         JOIN expenses e ON es.expense_id = e.id
+         WHERE es.user_id = $1
+         GROUP BY e.group_id
+       ) eo ON eo.group_id = g.id
+       LEFT JOIN (
+         SELECT group_id, SUM(amount_cents) AS s_paid_cents
+         FROM settlements
+         WHERE payer_id = $1
+         GROUP BY group_id
+       ) sp ON sp.group_id = g.id
+       LEFT JOIN (
+         SELECT group_id, SUM(amount_cents) AS s_recv_cents
+         FROM settlements
+         WHERE payee_id = $1
+         GROUP BY group_id
+       ) sr ON sr.group_id = g.id
+       WHERE gm.user_id = $1
+       ORDER BY g.created_at DESC`,
       [userId]
     );
 
-    res.json({ groups: result.rows });
+    const groups = result.rows.map((row) => ({
+      ...row,
+      net_balance_cents: Number(row.net_balance_cents),
+    }));
+
+    const summary = groups.reduce(
+      (acc, g) => {
+        if (g.net_balance_cents > 0) acc.total_owed_to_you_cents += g.net_balance_cents;
+        if (g.net_balance_cents < 0) acc.total_you_owe_cents += Math.abs(g.net_balance_cents);
+        acc.overall_net_cents += g.net_balance_cents;
+        return acc;
+      },
+      { total_owed_to_you_cents: 0, total_you_owe_cents: 0, overall_net_cents: 0 }
+    );
+
+    res.json({ groups, summary });
   } catch (err) {
     console.error("GetUserGroups error:", err);
     res.status(500).json({ error: "Internal server error" });
