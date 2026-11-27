@@ -1,21 +1,39 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import api from "../api/axios";
+import { useAuth } from "../context/AuthContext";
+import AddExpenseForm from "../components/AddExpenseForm";
 
-export default function GroupDetail() {
+const formatINR = (cents) => `₹${(Math.abs(cents) / 100).toFixed(2)}`;
+
+export default function GroupDetails() {
   const { groupId } = useParams();
+  const { user } = useAuth();
+
   const [group, setGroup] = useState(null);
   const [members, setMembers] = useState([]);
+  const [expenses, setExpenses] = useState([]);
+  const [balances, setBalances] = useState([]);
+  const [settlements, setSettlements] = useState([]);
   const [loading, setLoading] = useState(true);
+
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
-  const fetchGroup = async () => {
+  const fetchAll = async () => {
     try {
-      const res = await api.get(`/groups/${groupId}`);
-      setGroup(res.data.group);
-      setMembers(res.data.members);
+      const [groupRes, expensesRes, balancesRes] = await Promise.all([
+        api.get(`/groups/${groupId}`),
+        api.get(`/groups/${groupId}/expenses`),
+        api.get(`/groups/${groupId}/balances`),
+      ]);
+
+      setGroup(groupRes.data.group);
+      setMembers(groupRes.data.members);
+      setExpenses(expensesRes.data.expenses);
+      setBalances(balancesRes.data.balances);
+      setSettlements(balancesRes.data.settlements);
     } catch (err) {
       setError(err.response?.data?.error || "Failed to load group");
     } finally {
@@ -24,7 +42,7 @@ export default function GroupDetail() {
   };
 
   useEffect(() => {
-    fetchGroup();
+    fetchAll();
   }, [groupId]);
 
   const handleAddMember = async (e) => {
@@ -33,13 +51,27 @@ export default function GroupDetail() {
     setSuccess("");
     try {
       const res = await api.post(`/groups/${groupId}/members`, { email });
-      setMembers((prev) => [...prev, res.data.member]);
       setSuccess(`Added ${res.data.member.name} to the group!`);
       setEmail("");
+      await fetchAll();
     } catch (err) {
       setError(err.response?.data?.error || "Failed to add member");
     }
   };
+
+  const handleDeleteExpense = async (expenseId, description) => {
+    const confirmed = window.confirm(`Delete expense "${description}"?`);
+    if (!confirmed) return;
+
+    try {
+      await api.delete(`/groups/${groupId}/expenses/${expenseId}`);
+      await fetchAll();
+    } catch (err) {
+      setError(err.response?.data?.error || "Failed to delete expense");
+    }
+  };
+
+  const currentUserRole = members.find((m) => m.id === user?.id)?.role;
 
   if (loading) {
     return (
@@ -74,6 +106,121 @@ export default function GroupDetail() {
           {group.description && <p className="text-slate-400 text-sm mt-1">{group.description}</p>}
         </div>
 
+        {/* Balances & Suggested Settlements */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+            <h2 className="text-lg font-semibold">Net Balances</h2>
+            <ul className="divide-y divide-slate-800">
+              {balances.map((b) => (
+                <li key={b.user_id} className="py-2.5 flex items-center justify-between text-sm">
+                  <span className="text-slate-200">{b.name}</span>
+                  {b.net_balance_cents > 0 ? (
+                    <span className="text-emerald-400 font-medium">
+                      gets back {formatINR(b.net_balance_cents)}
+                    </span>
+                  ) : b.net_balance_cents < 0 ? (
+                    <span className="text-red-400 font-medium">
+                      owes {formatINR(b.net_balance_cents)}
+                    </span>
+                  ) : (
+                    <span className="text-slate-500">settled up</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
+            <h2 className="text-lg font-semibold">Suggested Settlements</h2>
+            {settlements.length === 0 ? (
+              <p className="text-sm text-slate-400">Everyone is settled up!</p>
+            ) : (
+              <ul className="space-y-2.5">
+                {settlements.map((s, idx) => (
+                  <li
+                    key={idx}
+                    className="bg-slate-800/60 border border-slate-800 rounded-lg px-3 py-2.5 text-sm flex items-center justify-between"
+                  >
+                    <span>
+                      <strong className="text-red-300">{s.from_name}</strong>{" "}
+                      <span className="text-slate-400">pays</span>{" "}
+                      <strong className="text-emerald-300">{s.to_name}</strong>
+                    </span>
+                    <span className="font-semibold text-slate-100">
+                      {formatINR(s.amount_cents)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+
+        {/* Add Expense Form */}
+        <AddExpenseForm
+          groupId={groupId}
+          members={members}
+          currentUserId={user?.id}
+          onExpenseAdded={fetchAll}
+        />
+
+        {/* Expenses Feed */}
+        <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+          <h2 className="text-lg font-semibold">Expenses ({expenses.length})</h2>
+          {expenses.length === 0 ? (
+            <p className="text-sm text-slate-400">No expenses yet. Add one above.</p>
+          ) : (
+            <ul className="divide-y divide-slate-800">
+              {expenses.map((exp) => {
+                const canDelete = exp.created_by === user?.id || currentUserRole === "admin";
+                return (
+                  <li key={exp.id} className="py-4 space-y-2">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-medium text-slate-100">{exp.description}</h3>
+                          <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 uppercase">
+                            {exp.split_type}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-400 mt-0.5">
+                          Paid by <span className="text-slate-200">{exp.paid_by_name}</span> •{" "}
+                          {new Date(exp.created_at).toLocaleDateString()}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold text-emerald-400">
+                          {formatINR(exp.amount_cents)}
+                        </p>
+                        {canDelete && (
+                          <button
+                            onClick={() => handleDeleteExpense(exp.id, exp.description)}
+                            className="text-xs text-red-400 hover:text-red-300 mt-1 cursor-pointer"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Split Breakdown */}
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {exp.splits.map((s) => (
+                        <span
+                          key={s.user_id}
+                          className="text-xs bg-slate-800/70 text-slate-300 px-2 py-0.5 rounded"
+                        >
+                          {s.user_name}: {formatINR(s.owed_cents)}
+                        </span>
+                      ))}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
         {/* Members Section */}
         <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
           <h2 className="text-lg font-semibold">Members ({members.length})</h2>
@@ -91,7 +238,6 @@ export default function GroupDetail() {
             ))}
           </ul>
 
-          {/* Add Member Form */}
           <form onSubmit={handleAddMember} className="pt-4 border-t border-slate-800 space-y-3">
             <h3 className="text-sm font-medium text-slate-300">Add a Member by Email</h3>
             {error && (
@@ -121,11 +267,6 @@ export default function GroupDetail() {
               </button>
             </div>
           </form>
-        </div>
-
-        {/* Sprint 3 Placeholder */}
-        <div className="bg-slate-900/50 border border-dashed border-slate-800 rounded-xl p-6 text-center text-slate-500 text-sm">
-          Expenses & Balances will live here in Sprint 3.
         </div>
       </div>
     </div>
