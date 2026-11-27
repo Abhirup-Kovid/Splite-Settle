@@ -3,6 +3,7 @@ import cors from "cors"
 import {pool} from "./db.js"
 import authRoutes from "./routes/auth.routes.js"
 import groupRoutes from "./routes/groups.routes.js";
+import expenseRoutes from "./routes/expenses.routes.js";
 
 const app = express()
 app.use(cors())
@@ -10,6 +11,9 @@ app.use(express.json())
 app.use("/api/auth", authRoutes)
 app.use("/api/auth", authRoutes);
 app.use("/api/groups", groupRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/groups", groupRoutes);
+app.use("/api/groups", expenseRoutes);
 app.get("/api/health", async(req, res)=>{
     try{
         const result = await pool.query("SELECT NOW()")
