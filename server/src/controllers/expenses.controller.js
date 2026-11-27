@@ -69,7 +69,6 @@ export const createExpense = async (req, res) => {
   const { description, amount_cents, paid_by, split_type, participant_ids, splits } = parsed.data;
 
   try {
-    
     const membersResult = await pool.query(
       `SELECT user_id FROM group_members WHERE group_id = $1`,
       [groupId]
@@ -83,7 +82,6 @@ export const createExpense = async (req, res) => {
       return res.status(400).json({ error: "Payer must be a member of this group" });
     }
 
-    
     let computedSplits = [];
 
     if (split_type === "equal") {
@@ -132,7 +130,6 @@ export const createExpense = async (req, res) => {
       computedSplits = splits;
     }
 
-    
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
@@ -261,7 +258,14 @@ export const getGroupBalances = async (req, res) => {
          u.email,
          COALESCE(p.total_paid_cents, 0)::bigint AS total_paid_cents,
          COALESCE(o.total_owed_cents, 0)::bigint AS total_owed_cents,
-         (COALESCE(p.total_paid_cents, 0) - COALESCE(o.total_owed_cents, 0))::bigint AS net_balance_cents
+         COALESCE(sp.settlements_paid_cents, 0)::bigint AS settlements_paid_cents,
+         COALESCE(sr.settlements_received_cents, 0)::bigint AS settlements_received_cents,
+         (
+           COALESCE(p.total_paid_cents, 0)
+           - COALESCE(o.total_owed_cents, 0)
+           + COALESCE(sp.settlements_paid_cents, 0)
+           - COALESCE(sr.settlements_received_cents, 0)
+         )::bigint AS net_balance_cents
        FROM group_members gm
        JOIN users u ON gm.user_id = u.id
        LEFT JOIN (
@@ -277,18 +281,31 @@ export const getGroupBalances = async (req, res) => {
          WHERE e.group_id = $1
          GROUP BY es.user_id
        ) o ON o.user_id = u.id
+       LEFT JOIN (
+         SELECT payer_id, SUM(amount_cents) AS settlements_paid_cents
+         FROM settlements
+         WHERE group_id = $1
+         GROUP BY payer_id
+       ) sp ON sp.payer_id = u.id
+       LEFT JOIN (
+         SELECT payee_id, SUM(amount_cents) AS settlements_received_cents
+         FROM settlements
+         WHERE group_id = $1
+         GROUP BY payee_id
+       ) sr ON sr.payee_id = u.id
        WHERE gm.group_id = $1
        ORDER BY net_balance_cents DESC`,
       [groupId]
     );
 
-    
     const balances = result.rows.map((row) => ({
       user_id: row.user_id,
       name: row.name,
       email: row.email,
       total_paid_cents: Number(row.total_paid_cents),
       total_owed_cents: Number(row.total_owed_cents),
+      settlements_paid_cents: Number(row.settlements_paid_cents),
+      settlements_received_cents: Number(row.settlements_received_cents),
       net_balance_cents: Number(row.net_balance_cents),
     }));
 

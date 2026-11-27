@@ -4,6 +4,7 @@ import {pool} from "./db.js"
 import authRoutes from "./routes/auth.routes.js"
 import groupRoutes from "./routes/groups.routes.js";
 import expenseRoutes from "./routes/expenses.routes.js";
+import settlementRoutes from "./routes/settlements.routes.js";
 
 const app = express()
 app.use(cors())
@@ -14,6 +15,10 @@ app.use("/api/groups", groupRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/groups", groupRoutes);
 app.use("/api/groups", expenseRoutes);
+app.use("/api/auth", authRoutes);
+app.use("/api/groups", groupRoutes);
+app.use("/api/groups", expenseRoutes);
+app.use("/api/groups", settlementRoutes);
 app.get("/api/health", async(req, res)=>{
     try{
         const result = await pool.query("SELECT NOW()")
