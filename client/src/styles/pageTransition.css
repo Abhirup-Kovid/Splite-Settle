@@ -1,0 +1,138 @@
+.pt-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: all;
+  overflow: hidden;
+  /* 100% opaque Obsidian + Crimson Depth backdrop so the route swap is never visible */
+  background-color: #161616;
+  background-image: radial-gradient(circle at 50% 48%, #3c0410 0%, #1e1315 46%, #161616 100%);
+  will-change: opacity;
+}
+
+.pt-overlay--enter {
+  animation: pt-backdrop-in 0.1s ease-out forwards;
+}
+
+.pt-overlay--exit {
+  animation: pt-backdrop-out 0.22s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.pt-label {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.14em;
+  font-size: clamp(2.5rem, 7.5vw, 5.4rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  user-select: none;
+  will-change: transform, opacity;
+}
+
+/* Word drops perpendicularly from out of the screen onto the center */
+.pt-text {
+  display: inline-block;
+  color: #f2f1ed;
+  will-change: transform, opacity, filter;
+}
+
+.pt-overlay--enter .pt-text {
+  animation: pt-drop-z 0.24s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both;
+}
+
+/* Brackets fly in fast from left and right edges right as the word lands */
+.pt-bracket {
+  display: inline-block;
+  color: #d4af37;
+  text-shadow: 0 0 26px rgba(212, 175, 55, 0.5);
+  will-change: transform, opacity;
+}
+
+.pt-overlay--enter .pt-bracket--left {
+  animation: pt-snap-left 0.18s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+.pt-overlay--enter .pt-bracket--right {
+  animation: pt-snap-right 0.18s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+/* Clean exit dissolve */
+.pt-overlay--exit .pt-label {
+  animation: pt-label-exit 0.2s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes pt-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pt-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pt-drop-z {
+  0% {
+    opacity: 0;
+    transform: scale(3.2);
+    filter: blur(10px);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(0.96);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0px);
+  }
+}
+
+@keyframes pt-snap-left {
+  from {
+    opacity: 0;
+    transform: translateX(-36vw);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pt-snap-right {
+  from {
+    opacity: 0;
+    transform: translateX(36vw);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pt-label-exit {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}

@@ -1,0 +1,139 @@
+.ak-badge-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ak-badge-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  background: radial-gradient(circle at 50% 50%, #2a0a10 0%, #141212 75%);
+  padding: 2px;
+  cursor: pointer;
+  overflow: visible;
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.18);
+  transition:
+    border-color 0.28s ease,
+    box-shadow 0.28s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.ak-badge-btn:hover {
+  border-color: rgba(229, 198, 107, 0.92);
+  box-shadow:
+    0 0 22px rgba(212, 175, 55, 0.48),
+    0 0 10px rgba(113, 0, 20, 0.55);
+}
+
+/* Outward spring bulge triggered on click */
+.ak-badge-btn--bulge {
+  animation: ak-bulge-out 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Expanding gold pulse ring on click */
+.ak-badge-ring {
+  pointer-events: none;
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(229, 198, 107, 0.9);
+  opacity: 0;
+}
+
+.ak-badge-btn--bulge .ak-badge-ring {
+  animation: ak-ring-burst 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ak-badge-clip {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+/* Smooth forward 360° roll on every hover */
+.ak-badge-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 9999px;
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Subtle hover tooltip below the navbar pill */
+.ak-badge-tip {
+  pointer-events: none;
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px);
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #e5c66b;
+  background: rgba(20, 18, 18, 0.95);
+  border: 1px solid rgba(212, 175, 55, 0.38);
+  border-radius: 9999px;
+  padding: 4px 10px;
+  box-shadow: 0 12px 26px -8px rgba(0, 0, 0, 0.9);
+  opacity: 0;
+  transition:
+    opacity 0.2s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 50;
+}
+
+.ak-badge-wrap:hover .ak-badge-tip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@keyframes ak-bulge-out {
+  0% {
+    transform: scale(1);
+  }
+  32% {
+    transform: scale(1.32);
+  }
+  64% {
+    transform: scale(0.95);
+  }
+  84% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes ak-ring-burst {
+  0% {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ak-badge-img,
+  .ak-badge-btn--bulge,
+  .ak-badge-btn--bulge .ak-badge-ring {
+    transition: none;
+    animation: none;
+  }
+}

@@ -1,0 +1,130 @@
+.ss-intro-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  overflow: hidden;
+  background-color: #0c090a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 1. Vibrant Crimson-Obsidian Aurora Base (zero muddy olive mid-tones) */
+.ss-intro-aurora {
+  position: absolute;
+  inset: -15%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(158, 0, 28, 0.42) 0%, rgba(113, 0, 20, 0.22) 28%, rgba(12, 9, 10, 0) 62%),
+    radial-gradient(circle at 22% 28%, rgba(113, 0, 20, 0.34) 0%, transparent 45%),
+    radial-gradient(circle at 78% 72%, rgba(212, 175, 55, 0.14) 0%, transparent 40%);
+  animation: ss-aurora-pulse 3.6s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+/* 2. Crisp Architectural Diagonal Texture (matches your new Hero) */
+.ss-intro-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(
+      -18deg,
+      rgba(242, 241, 237, 0.028) 0px,
+      rgba(242, 241, 237, 0.028) 1px,
+      transparent 1px,
+      transparent 20px
+    );
+  mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.95) 20%, transparent 82%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0, 0, 0, 0.95) 20%, transparent 82%);
+}
+
+/* 3. Rotating Precision Gold Ledger Ring behind the 3 beats */
+.ss-intro-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(72vw, 540px);
+  height: min(72vw, 540px);
+  border-radius: 9999px;
+  border: 1px solid rgba(212, 175, 55, 0.16);
+  box-shadow:
+    inset 0 0 60px rgba(113, 0, 20, 0.25),
+    0 0 80px rgba(113, 0, 20, 0.2);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: ss-ring-spin 18s linear infinite;
+}
+
+.ss-intro-ring::before {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  border-radius: 9999px;
+  border: 1px dashed rgba(212, 175, 55, 0.22);
+}
+
+/* 4. Tight Gold Horizontal Light Beam across the center */
+.ss-intro-beam {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(86vw, 760px);
+  height: 1px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 175, 55, 0.15) 20%,
+    rgba(229, 198, 107, 0.55) 50%,
+    rgba(212, 175, 55, 0.15) 80%,
+    transparent 100%
+  );
+  filter: blur(0.5px);
+}
+
+/* 5. Edge Vignette & Top/Bottom Gold Hairlines */
+.ss-intro-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(6, 4, 5, 0.85) 100%);
+}
+
+.ss-intro-hairline-top,
+.ss-intro-hairline-bottom {
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.45), transparent);
+}
+
+.ss-intro-hairline-top {
+  top: 0;
+}
+
+.ss-intro-hairline-bottom {
+  bottom: 0;
+}
+
+@keyframes ss-aurora-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.88;
+  }
+  100% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes ss-ring-spin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}

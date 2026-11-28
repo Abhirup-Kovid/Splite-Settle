@@ -1,0 +1,155 @@
+.bp-title {
+  cursor: default;
+}
+
+.bp-word {
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.bp-serif {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.bp-char {
+  position: relative;
+  display: inline-block;
+  transition:
+    color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-text-stroke-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    text-shadow 0.24s ease,
+    transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-text-stroke: 1.5px transparent;
+  user-select: none;
+}
+
+.bp-char--pearl {
+  color: #f2f1ed;
+}
+
+.bp-char--muted {
+  color: #9e978f;
+}
+
+.bp-char--gold {
+  color: #d4af37;
+}
+
+/* Hover state: hollow wireframe outline + subtle lift */
+.bp-char:hover {
+  z-index: 20;
+  color: transparent;
+  -webkit-text-stroke: 1.6px #d4af37;
+  text-shadow: 0 0 24px rgba(212, 175, 55, 0.42);
+  transform: translateY(-2px);
+}
+
+.bp-char--gold:hover {
+  -webkit-text-stroke: 1.6px #f2f1ed;
+  text-shadow: 0 0 24px rgba(212, 175, 55, 0.6);
+}
+
+/* CAD / Vector Bounding Box */
+.bp-box {
+  pointer-events: none;
+  position: absolute;
+  inset: 0.04em -0.05em;
+  border: 1px dashed rgba(212, 175, 55, 0.75);
+  background: radial-gradient(circle at 50% 50%, rgba(113, 0, 20, 0.28), transparent 72%);
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bp-char:hover .bp-box {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Extended Blueprint Crosshair Ticks */
+.bp-box::before,
+.bp-box::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: rgba(212, 175, 55, 0.36);
+}
+
+.bp-box::before {
+  left: -8px;
+  right: -8px;
+  bottom: 14%;
+  height: 1px;
+}
+
+.bp-box::after {
+  top: -8px;
+  bottom: -8px;
+  left: 50%;
+  width: 1px;
+}
+
+/* 4 Vector Corner Anchor Handles */
+.bp-handle {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: #161616;
+  border: 1px solid #e5c66b;
+  box-shadow: 0 0 6px rgba(212, 175, 55, 0.8);
+}
+
+.bp-handle--tl {
+  top: -3px;
+  left: -3px;
+}
+.bp-handle--tr {
+  top: -3px;
+  right: -3px;
+}
+.bp-handle--bl {
+  bottom: -3px;
+  left: -3px;
+}
+.bp-handle--br {
+  bottom: -3px;
+  right: -3px;
+}
+
+/* Micro Monospace Telemetry Tag (Unicode Hex) */
+.bp-meta {
+  pointer-events: none;
+  position: absolute;
+  top: -17px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: #e5c66b;
+  background: rgba(22, 22, 22, 0.94);
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  border-radius: 3px;
+  padding: 2px 5px;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+
+/* Subtle Architectural Diagonal Texture for Full-Viewport Heroes */
+.ss-hero-texture {
+  background-image:
+    repeating-linear-gradient(
+      -18deg,
+      rgba(242, 241, 237, 0.022) 0px,
+      rgba(242, 241, 237, 0.022) 1px,
+      transparent 1px,
+      transparent 18px
+    );
+}
