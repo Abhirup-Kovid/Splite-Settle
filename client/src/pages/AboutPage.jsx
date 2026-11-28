@@ -434,7 +434,7 @@ export default function AboutPage() {
               rel="noopener noreferrer"
               className="px-5 py-2.5 rounded-full bg-[#262122] hover:bg-[#322B2D] border border-[#383032] text-xs font-semibold text-[#F2F1ED] transition"
             >
-              GitHub ↗
+              GitHub 
             </a>
             <a
               href="https://www.linkedin.com/in/abhirup-kovid-686b2830b"
@@ -442,7 +442,7 @@ export default function AboutPage() {
               rel="noopener noreferrer"
               className="px-5 py-2.5 rounded-full bg-[#710014] hover:bg-[#8F001A] border border-[#D4AF37]/35 text-xs font-semibold text-[#F2F1ED] transition"
             >
-              LinkedIn ↗
+              LinkedIn 
             </a>
           </div>
         </ScrollReveal>
