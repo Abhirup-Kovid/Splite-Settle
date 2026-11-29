@@ -3,6 +3,7 @@ import { useAuth } from "../context/AuthContext";
 import { TransitionLink } from "../context/TransitionContext";
 import PublicLayout from "../components/PublicLayout";
 import BlueprintTitle from "../components/BlueprintTitle";
+import HeroParticleTitle from "../components/HeroParticleTitle";
 import ScrollReveal from "../components/ScrollReveal";
 
 const LEDGER_PILLARS = [
@@ -78,74 +79,67 @@ export default function AboutPage() {
 
   return (
     <PublicLayout>
-      {/* SECTION 0: DOMINATING FULL-VIEWPORT ABOUT HERO */}
-      <section className="relative min-h-[calc(100vh-74px)] flex flex-col justify-between overflow-x-clip ss-hero-texture px-5 sm:px-8 lg:px-12 pt-8 pb-10 sm:pt-10 sm:pb-12 border-b border-[#2A2324]">
-        <div className="pointer-events-none absolute -top-20 left-1/3 h-[28rem] w-[28rem] rounded-full bg-[#710014]/35 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-12 right-1/4 h-[22rem] w-[22rem] rounded-full bg-[#D4AF37]/10 blur-3xl" />
+      {/* SECTION 0: FULL-VIEWPORT PARTICLE ABOUT HERO */}
+      <section className="relative min-h-[calc(100vh-74px)] flex flex-col justify-between overflow-x-clip ss-hero-texture px-5 sm:px-8 lg:px-12 pt-10 pb-10 sm:pt-14 sm:pb-12 border-b border-[#2A2324]">
+        <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 h-[30rem] w-[30rem] rounded-full bg-[#710014]/35 blur-3xl" />
+        <div className="pointer-events-none absolute bottom-12 right-1/4 h-[24rem] w-[24rem] rounded-full bg-[#D4AF37]/10 blur-3xl" />
 
-        {/* Telemetry Strip */}
-        <div className="relative z-10 max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-[#9E978F]">
-          <div className="inline-flex items-center gap-2 text-[#D5CFC7]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37] shadow-[0_0_10px_rgba(212,175,55,0.95)]" />
-            <span>About Split Settle</span>
-          </div>
-          <span className="hidden md:inline text-[#8E8880]">
-            CRAFTED FOR TRANSPARENT GROUP FINANCE
-          </span>
-          <span className="text-[#D4AF37]/80">STORY // MANIFESTO</span>
-        </div>
-
-        {/* Staggered 3-Line Dominating Headline */}
-        <div className="relative z-10 max-w-7xl w-full mx-auto my-auto py-12 sm:py-16">
-          <div className="space-y-2 sm:space-y-3">
-            <div className="sm:pl-[2%]">
-              <BlueprintTitle
-                as="h1"
-                className="text-[clamp(2.75rem,7.5vw,7rem)] font-black tracking-[-0.04em] leading-[0.98]"
-                segments={[{ text: "Shared moments", tone: "pearl" }]}
-              />
-            </div>
-            <div className="sm:pl-[12%]">
-              <BlueprintTitle
-                as="div"
-                className="text-[clamp(2.75rem,7.5vw,7rem)] font-black tracking-[-0.04em] leading-[0.98]"
-                segments={[{ text: "shouldn't end with", tone: "muted" }]}
-              />
-            </div>
-            <div className="sm:pl-[22%]">
-              <BlueprintTitle
-                as="div"
-                className="text-[clamp(2.75rem,7.5vw,7rem)] font-black tracking-[-0.04em] leading-[1.02]"
-                segments={[{ text: "awkward math.", tone: "gold", italic: true, serif: true }]}
-              />
-            </div>
-          </div>
-
-          <a
-            href="#origin-story"
-            className="hidden lg:flex flex-col items-center gap-3 absolute right-0 top-1/2 -translate-y-1/2 text-[#8E8880] hover:text-[#D4AF37] transition"
-            aria-label="Scroll to our story"
-          >
-            <span className="font-mono text-[10px] tracking-[0.28em] uppercase [writing-mode:vertical-rl]">
-              Scroll To Read
+        {/* Centered Hero Block */}
+        <div className="relative z-10 max-w-5xl w-full mx-auto my-auto py-4 sm:py-8 flex flex-col items-center text-center space-y-5">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-[#D4AF37]/30 bg-[#1B1718]/80 px-4 py-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#D4AF37] shadow-[0_0_10px_rgba(212,175,55,0.9)]" />
+            <span className="text-xs font-semibold tracking-wide text-[#E5C66B]">
+              About Split Settle · Transparent Group Finance
             </span>
-            <span className="w-px h-12 bg-gradient-to-b from-[#D4AF37]/70 to-transparent" />
-          </a>
-        </div>
+          </div>
 
-        {/* Bottom Lead-In Strip */}
-        <div className="relative z-10 max-w-7xl w-full mx-auto pt-6 border-t border-[#2E2728]/80 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <p className="text-sm sm:text-base text-[#B8B1A8] max-w-2xl leading-relaxed">
+          <HeroParticleTitle
+            text="Our Story."
+            fontSize="clamp(3rem, 11vw, 7.5rem)"
+            className="h-[240px] sm:h-[260px]"
+          />
+
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#F2F1ED] max-w-2xl leading-tight -mt-4">
+            Shared moments shouldn&apos;t end with{" "}
+            <span className="text-[#D4AF37]">awkward math.</span>
+          </h1>
+
+          <p className="text-base sm:text-lg text-[#B8B1A8] leading-relaxed max-w-2xl">
             Split Settle started from a familiar frustration: returning from a great group trip or
             closing out monthly flat bills only to spend an hour untangling who paid for what in a
             chat thread.
           </p>
-          <a
-            href="#origin-story"
-            className="shrink-0 self-start md:self-auto px-6 py-3 rounded-full bg-[#D4AF37] hover:bg-[#E5C66B] text-[#161616] text-xs sm:text-sm font-bold shadow-[0_14px_34px_-10px_rgba(212,175,55,0.55)] transition"
-          >
-            Read The Story ↓
-          </a>
+
+          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+            <a
+              href="#origin-story"
+              className="px-7 py-3.5 rounded-xl bg-[#D4AF37] hover:bg-[#E5C66B] text-[#161616] text-sm font-bold shadow-[0_14px_34px_-10px_rgba(212,175,55,0.55)] transition"
+            >
+              Read The Story ↓
+            </a>
+            <TransitionLink
+              to={user ? "/dashboard" : "/register"}
+              className="px-6 py-3.5 rounded-xl bg-[#1B1718] hover:bg-[#262022] border border-[#3B3234] hover:border-[#D4AF37]/45 text-sm font-semibold text-[#F2F1ED] transition"
+            >
+              {user ? "Open Dashboard →" : "Start a Free Ledger →"}
+            </TransitionLink>
+          </div>
+        </div>
+
+        {/* Bottom Architectural Proof Strip */}
+        <div className="relative z-10 max-w-6xl w-full mx-auto pt-6 border-t border-[#2E2728]/80 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8">
+          <div className="flex items-baseline justify-between sm:justify-start sm:gap-3">
+            <span className="text-sm font-bold text-[#D4AF37]">Paise-Exact</span>
+            <span className="text-xs text-[#8E8880]">Zero floating-point drift</span>
+          </div>
+          <div className="flex items-baseline justify-between sm:justify-center sm:gap-3">
+            <span className="text-sm font-bold text-[#F2F1ED]">PERN Stack</span>
+            <span className="text-xs text-[#8E8880]">Full-stack PostgreSQL ledger</span>
+          </div>
+          <div className="flex items-baseline justify-between sm:justify-end sm:gap-3">
+            <span className="text-sm font-bold text-[#F2F1ED]">Zero Clutter</span>
+            <span className="text-xs text-[#8E8880]">No ads or paywalls</span>
+          </div>
         </div>
       </section>
 
@@ -156,15 +150,15 @@ export default function AboutPage() {
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <ScrollReveal variant="up" duration={820} className="lg:col-span-6 space-y-5">
-            <p className="font-mono text-xs uppercase tracking-[0.26em] text-[#D4AF37]">
-              01 // The Origin
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
+              The Origin
             </p>
             <BlueprintTitle
               as="h2"
               className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.06]"
               segments={[
                 { text: "Built to replace ", tone: "pearl" },
-                { text: "midnight spreadsheets.", tone: "gold", italic: true, serif: true },
+                { text: "midnight spreadsheets.", tone: "gold" },
               ]}
             />
             <p className="text-base text-[#D5CFC7]/85 leading-relaxed">
@@ -243,15 +237,15 @@ export default function AboutPage() {
       <section className="border-y border-[#262021] bg-[#141212]/60">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 py-24 sm:py-36 space-y-14">
           <ScrollReveal variant="up" className="max-w-3xl space-y-4">
-            <p className="font-mono text-xs uppercase tracking-[0.26em] text-[#D4AF37]">
-              02 // Design Philosophy
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
+              Design Philosophy
             </p>
             <BlueprintTitle
               as="h2"
               className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.08]"
               segments={[
                 { text: "Three rules behind ", tone: "pearl" },
-                { text: "every ledger screen.", tone: "gold", italic: true, serif: true },
+                { text: "every ledger screen.", tone: "gold" },
               ]}
             />
             <p className="text-base text-[#9E978F] leading-relaxed">
@@ -286,21 +280,21 @@ export default function AboutPage() {
           className="flex flex-col md:flex-row md:items-end justify-between gap-6"
         >
           <div className="space-y-3 max-w-2xl">
-            <p className="font-mono text-xs uppercase tracking-[0.26em] text-[#D4AF37]">
-              03 // Under The Hood
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
+              Under The Hood
             </p>
             <BlueprintTitle
               as="h2"
               className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.08]"
               segments={[
                 { text: "Full-stack craft, ", tone: "pearl" },
-                { text: "built for integrity.", tone: "gold", italic: true, serif: true },
+                { text: "built for integrity.", tone: "gold" },
               ]}
             />
           </div>
           <TransitionLink
             to="/features"
-            className="font-mono text-xs uppercase tracking-[0.18em] text-[#D4AF37] hover:text-[#E5C66B] transition shrink-0"
+            className="text-sm font-semibold text-[#D4AF37] hover:text-[#E5C66B] transition shrink-0"
           >
             Explore all features →
           </TransitionLink>
@@ -333,15 +327,15 @@ export default function AboutPage() {
       <section className="border-y border-[#262021] bg-[#141212]/60">
         <div className="max-w-4xl mx-auto px-5 sm:px-8 py-24 sm:py-32 space-y-12">
           <ScrollReveal variant="up" className="space-y-3">
-            <p className="font-mono text-xs uppercase tracking-[0.26em] text-[#D4AF37]">
-              04 // Common Questions
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
+              Common Questions
             </p>
             <BlueprintTitle
               as="h2"
               className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.08]"
               segments={[
                 { text: "How the ledger ", tone: "pearl" },
-                { text: "actually works.", tone: "gold", italic: true, serif: true },
+                { text: "actually works.", tone: "gold" },
               ]}
             />
           </ScrollReveal>
@@ -394,8 +388,8 @@ export default function AboutPage() {
       {/* SECTION 5: BUILDER SPOTLIGHT & CLOSING CTA */}
       <section className="max-w-5xl mx-auto px-5 sm:px-8 py-24 sm:py-32 space-y-12">
         <ScrollReveal variant="up" className="space-y-2">
-          <p className="font-mono text-xs uppercase tracking-[0.26em] text-[#D4AF37]">
-            05 // The Builder
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
+            The Builder
           </p>
           <h2 className="text-2xl sm:text-3xl font-bold text-[#F2F1ED]">
             Designed &amp; engineered from scratch.
@@ -416,7 +410,7 @@ export default function AboutPage() {
               className="h-16 w-16 rounded-full object-cover border border-[#D4AF37]/40 shadow-[0_0_26px_rgba(212,175,55,0.35)] shrink-0"
             />
             <div className="space-y-1.5">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#D4AF37]">
                 Crafted By
               </p>
               <h3 className="text-2xl sm:text-3xl font-bold text-[#F2F1ED]">Abhirup Kovid</h3>
@@ -432,17 +426,17 @@ export default function AboutPage() {
               href="https://github.com/Abhirup-Kovid"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-5 py-2.5 rounded-full bg-[#262122] hover:bg-[#322B2D] border border-[#383032] text-xs font-semibold text-[#F2F1ED] transition"
+              className="px-5 py-2.5 rounded-xl bg-[#262122] hover:bg-[#322B2D] border border-[#383032] text-xs font-semibold text-[#F2F1ED] transition"
             >
-              GitHub 
+              GitHub
             </a>
             <a
               href="https://www.linkedin.com/in/abhirup-kovid-686b2830b"
               target="_blank"
               rel="noopener noreferrer"
-              className="px-5 py-2.5 rounded-full bg-[#710014] hover:bg-[#8F001A] border border-[#D4AF37]/35 text-xs font-semibold text-[#F2F1ED] transition"
+              className="px-5 py-2.5 rounded-xl bg-[#710014] hover:bg-[#8F001A] border border-[#D4AF37]/35 text-xs font-semibold text-[#F2F1ED] transition"
             >
-              LinkedIn 
+              LinkedIn
             </a>
           </div>
         </ScrollReveal>
@@ -454,7 +448,7 @@ export default function AboutPage() {
           className="relative overflow-hidden rounded-3xl border border-[#D4AF37]/30 bg-gradient-to-br from-[#710014]/65 via-[#221719] to-[#1A1718] px-6 py-14 sm:p-16 text-center space-y-6 shadow-[0_28px_70px_-20px_rgba(0,0,0,0.9)]"
         >
           <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4AF37]/55 to-transparent" />
-          <p className="font-mono text-xs uppercase tracking-[0.26em] text-[#E5C66B]">
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#E5C66B]">
             Try Split Settle
           </p>
           <BlueprintTitle
@@ -462,7 +456,7 @@ export default function AboutPage() {
             className="text-3xl sm:text-5xl font-black tracking-tight max-w-2xl mx-auto leading-[1.08]"
             segments={[
               { text: "Start your next group ", tone: "pearl" },
-              { text: "in 30 seconds.", tone: "gold", italic: true, serif: true },
+              { text: "in 30 seconds.", tone: "gold" },
             ]}
           />
           <p className="text-sm sm:text-base text-[#D5CFC7]/90 max-w-xl mx-auto">
@@ -471,13 +465,13 @@ export default function AboutPage() {
           <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
             <TransitionLink
               to={user ? "/dashboard" : "/register"}
-              className="px-7 py-3.5 rounded-full bg-[#D4AF37] hover:bg-[#E5C66B] text-[#161616] text-sm font-bold shadow-lg shadow-black/50 transition"
+              className="px-7 py-3.5 rounded-xl bg-[#D4AF37] hover:bg-[#E5C66B] text-[#161616] text-sm font-bold shadow-lg shadow-black/50 transition"
             >
               {user ? "Return to Dashboard →" : "Start Your First Group →"}
             </TransitionLink>
             <TransitionLink
               to="/features"
-              className="px-7 py-3.5 rounded-full bg-[#161616]/75 hover:bg-[#161616] border border-[#D4AF37]/35 text-sm font-semibold text-[#F2F1ED] transition"
+              className="px-7 py-3.5 rounded-xl bg-[#161616]/75 hover:bg-[#161616] border border-[#D4AF37]/35 text-sm font-semibold text-[#F2F1ED] transition"
             >
               Inspect Features
             </TransitionLink>

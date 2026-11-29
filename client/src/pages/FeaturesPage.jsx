@@ -2,6 +2,7 @@ import { useAuth } from "../context/AuthContext";
 import { TransitionLink } from "../context/TransitionContext";
 import PublicLayout from "../components/PublicLayout";
 import BlueprintTitle from "../components/BlueprintTitle";
+import HeroParticleTitle from "../components/HeroParticleTitle";
 import ScrollReveal from "../components/ScrollReveal";
 
 const FEATURE_CARDS = [
@@ -66,76 +67,66 @@ export default function FeaturesPage() {
 
   return (
     <PublicLayout>
-      {/* DOMINATING FULL-VIEWPORT FEATURES HERO */}
-      <section className="relative min-h-[calc(100vh-74px)] flex flex-col justify-between overflow-x-clip ss-hero-texture px-5 sm:px-8 lg:px-12 pt-8 pb-10 sm:pt-10 sm:pb-12 border-b border-[#2A2324]">
-        <div className="pointer-events-none absolute -top-24 right-1/4 h-[28rem] w-[28rem] rounded-full bg-[#710014]/35 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-10 left-1/5 h-[22rem] w-[22rem] rounded-full bg-[#D4AF37]/10 blur-3xl" />
+      {/* FULL-VIEWPORT PARTICLE FEATURES HERO */}
+      <section className="relative min-h-[calc(100vh-74px)] flex flex-col justify-between overflow-x-clip ss-hero-texture px-5 sm:px-8 lg:px-12 pt-10 pb-10 sm:pt-14 sm:pb-12 border-b border-[#2A2324]">
+        <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-[30rem] w-[30rem] rounded-full bg-[#710014]/35 blur-3xl" />
+        <div className="pointer-events-none absolute bottom-10 left-1/4 h-[24rem] w-[24rem] rounded-full bg-[#D4AF37]/10 blur-3xl" />
 
-        {/* Telemetry Strip */}
-        <div className="relative z-10 max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-[#9E978F]">
-          <div className="inline-flex items-center gap-2 text-[#D5CFC7]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37] shadow-[0_0_10px_rgba(212,175,55,0.95)]" />
-            <span>System Capabilities</span>
-          </div>
-          <span className="hidden md:inline text-[#8E8880]">
-            INTEGER ACCOUNTING / MIN-TRANSFER GRAPH
-          </span>
-          <span className="text-[#D4AF37]/80">FEATURES // 06 MODULES</span>
-        </div>
-
-        {/* Staggered 3-Line Dominating Headline */}
-        <div className="relative z-10 max-w-7xl w-full mx-auto my-auto py-12 sm:py-16">
-          <div className="space-y-2 sm:space-y-3">
-            <div className="sm:pl-[2%]">
-              <BlueprintTitle
-                as="h1"
-                className="text-[clamp(2.65rem,7.2vw,6.6rem)] font-black tracking-[-0.04em] leading-[0.98]"
-                segments={[{ text: "Built like a private ledger.", tone: "pearl" }]}
-              />
-            </div>
-            <div className="sm:pl-[10%]">
-              <BlueprintTitle
-                as="div"
-                className="text-[clamp(2.65rem,7.2vw,6.6rem)] font-black tracking-[-0.04em] leading-[0.98]"
-                segments={[{ text: "Engineered for exact math.", tone: "muted" }]}
-              />
-            </div>
-            <div className="sm:pl-[18%]">
-              <BlueprintTitle
-                as="div"
-                className="text-[clamp(2.65rem,7.2vw,6.6rem)] font-black tracking-[-0.04em] leading-[1.02]"
-                segments={[
-                  { text: "Effortless ", tone: "pearl" },
-                  { text: "for groups.", tone: "gold", italic: true, serif: true },
-                ]}
-              />
-            </div>
-          </div>
-
-          <a
-            href="#capabilities-grid"
-            className="hidden lg:flex flex-col items-center gap-3 absolute right-0 top-1/2 -translate-y-1/2 text-[#8E8880] hover:text-[#D4AF37] transition"
-            aria-label="Scroll to capabilities"
-          >
-            <span className="font-mono text-[10px] tracking-[0.28em] uppercase [writing-mode:vertical-rl]">
-              Scroll To Explore
+        {/* Centered Hero Block */}
+        <div className="relative z-10 max-w-5xl w-full mx-auto my-auto py-4 sm:py-8 flex flex-col items-center text-center space-y-5">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-[#D4AF37]/30 bg-[#1B1718]/80 px-4 py-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#D4AF37] shadow-[0_0_10px_rgba(212,175,55,0.9)]" />
+            <span className="text-xs font-semibold tracking-wide text-[#E5C66B]">
+              System Capabilities · 6 Core Modules
             </span>
-            <span className="w-px h-12 bg-gradient-to-b from-[#D4AF37]/70 to-transparent" />
-          </a>
-        </div>
+          </div>
 
-        {/* Bottom Summary Dock */}
-        <div className="relative z-10 max-w-7xl w-full mx-auto pt-6 border-t border-[#2E2728]/80 flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <p className="text-sm sm:text-base text-[#B8B1A8] max-w-2xl leading-relaxed">
+          <HeroParticleTitle
+            text="Features."
+            fontSize="clamp(3rem, 11vw, 7.5rem)"
+            className="h-[240px] sm:h-[260px]"
+          />
+
+          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-[#F2F1ED] max-w-2xl leading-tight -mt-4">
+            Built like a private ledger,{" "}
+            <span className="text-[#D4AF37]">engineered for exact math.</span>
+          </h1>
+
+          <p className="text-base sm:text-lg text-[#B8B1A8] leading-relaxed max-w-2xl">
             Every module in Split Settle is designed to remove friction from shared spending—from
             sub-second split validation and paise-exact arithmetic to minimal-transfer settlements.
           </p>
-          <a
-            href="#capabilities-grid"
-            className="shrink-0 self-start md:self-auto px-6 py-3 rounded-full bg-[#D4AF37] hover:bg-[#E5C66B] text-[#161616] text-xs sm:text-sm font-bold shadow-[0_14px_34px_-10px_rgba(212,175,55,0.55)] transition"
-          >
-            Inspect All 6 Modules ↓
-          </a>
+
+          <div className="flex flex-wrap items-center justify-center gap-3.5 pt-2">
+            <a
+              href="#capabilities-grid"
+              className="px-7 py-3.5 rounded-xl bg-[#D4AF37] hover:bg-[#E5C66B] text-[#161616] text-sm font-bold shadow-[0_14px_34px_-10px_rgba(212,175,55,0.55)] transition"
+            >
+              Inspect All 6 Modules ↓
+            </a>
+            <TransitionLink
+              to={user ? "/dashboard" : "/register"}
+              className="px-6 py-3.5 rounded-xl bg-[#1B1718] hover:bg-[#262022] border border-[#3B3234] hover:border-[#D4AF37]/45 text-sm font-semibold text-[#F2F1ED] transition"
+            >
+              {user ? "Open Dashboard →" : "Start a Free Ledger →"}
+            </TransitionLink>
+          </div>
+        </div>
+
+        {/* Bottom Architectural Proof Strip */}
+        <div className="relative z-10 max-w-6xl w-full mx-auto pt-6 border-t border-[#2E2728]/80 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-8">
+          <div className="flex items-baseline justify-between sm:justify-start sm:gap-3">
+            <span className="text-sm font-bold text-[#D4AF37]">Equal &amp; Exact</span>
+            <span className="text-xs text-[#8E8880]">Live paisa validation</span>
+          </div>
+          <div className="flex items-baseline justify-between sm:justify-center sm:gap-3">
+            <span className="text-sm font-bold text-[#F2F1ED]">Min-Transfer Graph</span>
+            <span className="text-xs text-[#8E8880]">Automatic debt netting</span>
+          </div>
+          <div className="flex items-baseline justify-between sm:justify-end sm:gap-3">
+            <span className="text-sm font-bold text-[#F2F1ED]">Role-Scoped</span>
+            <span className="text-xs text-[#8E8880]">Server-verified permissions</span>
+          </div>
         </div>
       </section>
 
@@ -145,15 +136,15 @@ export default function FeaturesPage() {
         className="max-w-6xl mx-auto px-5 sm:px-8 py-24 sm:py-36 space-y-14"
       >
         <ScrollReveal variant="up" className="space-y-3 max-w-2xl">
-          <p className="font-mono text-xs uppercase tracking-[0.26em] text-[#D4AF37]">
-            01 // Core Modules
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
+            Core Modules
           </p>
           <BlueprintTitle
             as="h2"
             className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.08]"
             segments={[
               { text: "Everything required for ", tone: "pearl" },
-              { text: "zero-friction splits.", tone: "gold", italic: true, serif: true },
+              { text: "zero-friction splits.", tone: "gold" },
             ]}
           />
         </ScrollReveal>
@@ -196,15 +187,15 @@ export default function FeaturesPage() {
             className="rounded-3xl border border-[#D4AF37]/28 bg-gradient-to-br from-[#710014]/45 via-[#1D1A1B] to-[#161616] p-7 sm:p-12 grid grid-cols-1 lg:grid-cols-2 gap-10 items-center shadow-2xl shadow-black/60"
           >
             <div className="space-y-5">
-              <p className="font-mono text-xs uppercase tracking-[0.26em] text-[#D4AF37]">
-                02 // Debt Simplification
+              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
+                Debt Simplification
               </p>
               <BlueprintTitle
                 as="h2"
                 className="text-3xl sm:text-4xl font-black tracking-tight leading-[1.08]"
                 segments={[
                   { text: "Fewer transfers. ", tone: "pearl" },
-                  { text: "Zero guesswork.", tone: "gold", italic: true, serif: true },
+                  { text: "Zero guesswork.", tone: "gold" },
                 ]}
               />
               <p className="text-sm sm:text-base text-[#D5CFC7]/85 leading-relaxed">
@@ -214,7 +205,7 @@ export default function FeaturesPage() {
               </p>
               <TransitionLink
                 to={user ? "/dashboard" : "/register"}
-                className="inline-block px-6 py-3 rounded-full bg-[#D4AF37] hover:bg-[#E5C66B] text-[#161616] text-xs sm:text-sm font-bold transition"
+                className="inline-block px-6 py-3.5 rounded-xl bg-[#D4AF37] hover:bg-[#E5C66B] text-[#161616] text-xs sm:text-sm font-bold transition"
               >
                 Try It on Your Next Group →
               </TransitionLink>
@@ -253,8 +244,8 @@ export default function FeaturesPage() {
       {/* BUILT FOR EVERY SHARED OCCASION */}
       <section className="max-w-6xl mx-auto px-5 sm:px-8 py-24 sm:py-32 space-y-12">
         <ScrollReveal variant="up" className="space-y-3">
-          <p className="font-mono text-xs uppercase tracking-[0.26em] text-[#D4AF37]">
-            03 // Real-World Scenarios
+          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#D4AF37]">
+            Real-World Scenarios
           </p>
           <h2 className="text-3xl sm:text-4xl font-black text-[#F2F1ED]">
             Made for every shared occasion.

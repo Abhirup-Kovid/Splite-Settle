@@ -1,61 +1,61 @@
-import "../styles/blueprintTitle.css";
+const TONE_STYLES = {
+  pearl: {
+    base: "text-[#F2F1ED]",
+    hover: "text-[#E5C66B]",
+  },
+  muted: {
+    base: "text-[#9A938B]",
+    hover: "text-[#F2F1ED]",
+  },
+  gold: {
+    base: "text-[#D4AF37]",
+    hover: "text-[#FFF3C4]",
+  },
+};
 
-function getUnicodeTag(char) {
-  return `U+${char.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}`;
-}
+export default function LedgerTitle({ as: Tag = "h1", segments = [], className = "" }) {
+  const fullText = segments.map((s) => s.text).join("");
 
-export default function BlueprintTitle({
-  as: Tag = "h1",
-  segments = [],
-  className = "",
-}) {
   return (
-    <Tag className={`bp-title ${className}`} data-cursor="glyph">
+    <Tag className={className} aria-label={fullText}>
       {segments.map((seg, segIdx) => {
-        const toneClass =
-          seg.tone === "gold"
-            ? "bp-char--gold"
-            : seg.tone === "muted"
-            ? "bp-char--muted"
-            : "bp-char--pearl";
-
-        const wrapperClass = [seg.italic ? "italic" : "", seg.serif ? "bp-serif" : ""]
-          .filter(Boolean)
-          .join(" ");
-
         const tokens = seg.text.split(/(\s+)/);
+        const colors = TONE_STYLES[seg.tone] || TONE_STYLES.pearl;
 
-        return (
-          <span key={segIdx} className={wrapperClass || undefined}>
-            {tokens.map((token, tokenIdx) => {
-              if (!token) return null;
+        return tokens.map((token, tokIdx) => {
+          if (!token) return null;
+          if (/^\s+$/.test(token)) {
+            return <span key={`${segIdx}-${tokIdx}`}> </span>;
+          }
 
-              if (/^\s+$/.test(token)) {
-                return <span key={`${segIdx}-${tokenIdx}`}>{token}</span>;
-              }
-
-              return (
-                <span key={`${segIdx}-${tokenIdx}`} className="bp-word">
-                  {Array.from(token).map((char, charIdx) => (
-                    <span
-                      key={`${segIdx}-${tokenIdx}-${charIdx}`}
-                      className={`bp-char ${toneClass}`}
-                    >
-                      {char}
-                      <span className="bp-box" aria-hidden="true">
-                        <span className="bp-meta">{getUnicodeTag(char)}</span>
-                        <span className="bp-handle bp-handle--tl" />
-                        <span className="bp-handle bp-handle--tr" />
-                        <span className="bp-handle bp-handle--bl" />
-                        <span className="bp-handle bp-handle--br" />
-                      </span>
-                    </span>
-                  ))}
+          return (
+            <span
+              key={`${segIdx}-${tokIdx}`}
+              aria-hidden="true"
+              className="group/word inline-flex cursor-default"
+            >
+              {Array.from(token).map((char, charIdx) => (
+                <span
+                  key={charIdx}
+                  className="relative inline-block overflow-hidden pb-[0.08em] -mb-[0.08em]"
+                >
+                  <span
+                    style={{ transitionDelay: `${charIdx * 24}ms` }}
+                    className={`inline-block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/word:-translate-y-[115%] ${colors.base}`}
+                  >
+                    {char}
+                  </span>
+                  <span
+                    style={{ transitionDelay: `${charIdx * 24}ms` }}
+                    className={`pointer-events-none absolute inset-0 inline-block translate-y-[115%] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/word:translate-y-0 ${colors.hover}`}
+                  >
+                    {char}
+                  </span>
                 </span>
-              );
-            })}
-          </span>
-        );
+              ))}
+            </span>
+          );
+        });
       })}
     </Tag>
   );
